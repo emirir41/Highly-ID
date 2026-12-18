@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071735">
+<title>Highly ID — Yetkilendirme</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+:root{--bg:#071735;--surface:#0c1f47;--border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.18);--accent:#0a6cf0;--accent2:#3d8bff;--accent3:#34d399;--text:#f5f8ff;--muted:#8093bb;--error:#f87171;--success:#34d399}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 0;overflow-x:hidden;line-height:1.5;position:relative}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.hidden{display:none!important}
+
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;animation:drift 10s ease-in-out infinite alternate}
+.orb-1{width:600px;height:600px;background:rgba(61,139,255,.2);top:-150px;left:-150px;animation-duration:11s}
+.orb-2{width:500px;height:500px;background:rgba(242,193,78,.1);bottom:-120px;right:-120px;animation-duration:13s;animation-delay:-4s}
+.orb-3{width:300px;height:300px;background:rgba(143,211,251,.08);top:50%;left:50%;animation:drift2 8s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,25px) scale(1.1)}}
+@keyframes drift2{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(calc(-50% + 20px),calc(-50% + 15px)) scale(1.05)}}
+.grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:64px 64px}
+
+.card{position:relative;z-index:10;background:rgba(11,34,80,.86);border:1px solid var(--border2);border-radius:28px;width:440px;max-width:calc(100vw - 32px);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 0 0 1px rgba(10,108,240,.1),0 40px 80px rgba(0,0,0,.7);animation:slideUp .5s cubic-bezier(.16,1,.3,1) both;overflow:hidden}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+.card-top{height:5px;background:linear-gradient(90deg,#0a6cf0,#8fd3fb,#f2c14e)}
+.card-inner{padding:40px 40px 36px}
+
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#fff;box-shadow:0 4px 20px rgba(99,102,241,.4)}
+.logo-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.logo-tag{margin-left:auto;font-size:12px;color:var(--muted)}
+
+h1{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+h1 .appName{color:#8fd3fb}
+p.info{font-size:13px;color:var(--muted);margin-top:6px}
+p.info b{color:var(--text);font-weight:600}
+
+.fields{display:grid;gap:15px;margin-top:22px}
+.lbl{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+.field{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:13px 16px 13px 42px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field.has-eye{padding-right:44px}
+.field::placeholder{color:var(--muted)}
+.field:focus{border-color:#3d8bff;box-shadow:0 0 0 3px rgba(61,139,255,.2)}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:15px;padding:4px;line-height:1}
+.err{font-size:13px;color:var(--error);margin-top:10px;min-height:0}
+
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:.3px;transition:transform .15s,box-shadow .15s,background .15s;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);background:#0859c7;box-shadow:0 8px 24px rgba(10,108,240,.4)}
+.btn-ghost{background:rgba(255,255,255,.05);border-color:var(--border2);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:500;font-size:14px;padding:12px}
+.btn-ghost:hover{background:rgba(255,255,255,.09)}
+.btn-text{background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:500;font-size:13px;padding:8px}
+.btn-text:hover{color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-row{display:grid;gap:8px;margin-top:18px}
+
+.who{display:flex;align-items:center;gap:12px;margin:20px 0 4px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.who-av{width:40px;height:40px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden}
+.who-av img{width:100%;height:100%;object-fit:cover}
+.who-t{min-width:0}
+.who-name{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-mail{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.perms-title{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.perms{list-style:none;display:grid;gap:8px}
+.perm{display:flex;align-items:flex-start;gap:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--border);padding:11px 14px}
+.perm i{color:#8fd3fb;width:16px;text-align:center;margin-top:3px}
+.perm b{display:block;font-size:14px;font-weight:600}
+.perm span{font-size:12px;color:var(--muted)}
+.note{margin-top:16px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.note i{margin-top:3px;color:#f2c14e}
+
+.state{text-align:center;padding:18px 0 6px;color:var(--muted);font-size:14px}
+.state i{font-size:22px;margin-bottom:10px;display:block;color:var(--accent2)}
+.state.bad i{color:var(--error)}
+.state h1{margin-bottom:4px;color:var(--text)}
+
+.ny-count{font-size:12px;color:#b9c8e8;margin:-18px 0 24px}
+.ny-count b{color:#f2c14e;font-weight:600}
+#snowFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+@media(max-width:480px){.card-inner{padding:28px 22px 24px}.card{border-radius:20px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="grid"></div>
+
+<main class="card">
+  <div class="card-top"></div>
+  <div class="card-inner">
+
+    <div class="logo">
+      <div class="logo-icon">H</div>
+      <div class="logo-name">Highly ID</div>
+      <span class="logo-tag">tek hesap, her yerde</span>
+    </div>
+
+    <div id="loading" class="state"><i class="fa-solid fa-circle-notch fa-spin"></i>Yükleniyor…</div>
+
+    <div id="fatal" class="hidden state bad">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <h1>Geçersiz istek</h1>
+      <p class="info" id="fatalMsg"></p>
+    </div>
+
+    <!-- Giriş -->
+    <div id="loginView" class="hidden">
+      <h1><span class="appName"></span> için giriş yap</h1>
+      <p class="info">Devam etmek için Highly ID hesabınla giriş yapmalısın.</p>
+      <div class="fields">
+        <div>
+          <label class="lbl" for="email">E-posta</label>
+          <div class="input-wrap"><span class="input-icon">✉️</span><input type="email" id="email" class="field" placeholder="ornek@mail.com" autocomplete="email"></div>
+        </div>
+        <div>
+          <label class="lbl" for="pass">Şifre</label>
+          <div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="pass" class="field has-eye" placeholder="••••••••" autocomplete="current-password"><button class="eye-btn" type="button" id="eyeBtn" aria-label="Şifreyi göster">👁</button></div>
+        </div>
+      </div>
+      <div class="err" id="loginErr"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="loginBtn"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</button>
+      </div>
+    </div>
+
+    <!-- Onay -->
+    <div id="consentView" class="hidden">
+      <h1><span class="appName"></span> hesabına erişmek istiyor</h1>
+      <div class="who">
+        <div class="who-av" id="whoAv">H</div>
+        <div class="who-t">
+          <div class="who-name" id="whoName"></div>
+          <div class="who-mail" id="whoMail"></div>
+        </div>
+      </div>
+
+      <div class="perms-title">Paylaşılacak bilgiler</div>
+      <ul class="perms">
+        <li class="perm"><i class="fa-solid fa-user"></i><div><b>Temel profil</b><span>Ad soyad, kullanıcı adı ve profil fotoğrafın</span></div></li>
+        <li class="perm"><i class="fa-solid fa-envelope"></i><div><b>E-posta</b><span>E-posta adresin</span></div></li>
+      </ul>
+      <p class="note"><i class="fa-solid fa-shield-halved"></i><span>Şifren paylaşılmaz. Erişimi istediğin zaman Highly ID → Bağlı uygulamalar bölümünden kaldırabilirsin.</span></p>
+
+      <div class="err" id="consentErr"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="approveBtn"><i class="fa-solid fa-check"></i> İzin Ver</button>
+        <button class="btn btn-ghost" id="denyBtn">Vazgeç</button>
+        <button class="btn btn-text" id="switchBtn">Başka hesapla giriş yap</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ---- Ayarlar: dashboard dosyasındakiyle AYNI değerler ----
+var SUPABASE_URL = 'https://ttuxfivcwdpyvhmybbna.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0dXhmaXZjd2RweXZobXliYm5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxNjcyODAsImV4cCI6MjA4ODc0MzI4MH0.tjpNvX5iJBY4dxk3FdeO6exlGVUYOZYRuCSFNfwA5M0';   // Supabase → Project Settings → API → "anon public" (service_role DEĞİL)
+var FUNC_URL = SUPABASE_URL + '/functions/v1/highly-oauth';
+
+var q = new URLSearchParams(location.search);
+var clientId = q.get('client_id');
+var redirectUri = q.get('redirect_uri');
+var state = q.get('state') || '';
+var codeChallenge = q.get('code_challenge') || '';   // PKCE (statik siteler için)
+var sb = null;
+
+function $(id) { return document.getElementById(id); }
+function show(id) {
+  ['loading','fatal','loginView','consentView'].forEach(function(v){ $(v).classList.toggle('hidden', v !== id); });
+}
+function fatal(msg) { $('fatalMsg').textContent = msg; show('fatal'); }
+
+function showWho(user) {
+  var name = user.name || '';
+  $('whoName').textContent = name;
+  $('whoMail').textContent = user.email || '';
+  var av = $('whoAv');
+  av.textContent = '';
+  if (user.avatar_url) {
+    var img = document.createElement('img');
+    img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = user.avatar_url;
+    img.onerror = function() { av.textContent = ((name || user.email || 'H')[0]).toUpperCase(); };
+    av.appendChild(img);
+  } else {
+    av.textContent = user.emoji || ((name || user.email || 'H')[0]).toUpperCase();
+  }
+}
+
+async function api(body) {
+  try {
+    var res = await fetch(FUNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    return { ok: res.ok, status: res.status, data: data };
+  } catch (e) {
+    return { ok: false, status: 0, data: { error: 'network' } };
+  }
+}
+
+function goBack(params) {
+  var u = new URL(redirectUri);
+  Object.keys(params).forEach(function(k){ u.searchParams.set(k, params[k]); });
+  if (state) u.searchParams.set('state', state);
+  location.href = u.toString();
+}
+
+async function getToken() {
+  var r = await sb.auth.getSession();
+  return r.data && r.data.session ? r.data.session.access_token : null;
+}
+
+// Açık Highly ID oturumu varsa doğrudan onay ekranı, yoksa giriş formu
+async function showConsentOrLogin() {
+  var token = await getToken();
+  if (token) {
+    var s = await api({ action: 'session', access_token: token });
+    if (s.ok) { showWho(s.data.user); show('consentView'); return; }
+  }
+  show('loginView');
+}
+
+async function init() {
+  if (!clientId || !redirectUri) return fatal('client_id ve redirect_uri gerekli.');
+  if (SUPABASE_ANON_KEY.indexOf('YOUR-ANON') === 0) return fatal('Dosyanın üstündeki SUPABASE_ANON_KEY değerini doldur.');
+  if (!window.supabase) return fatal('Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var c = await api({ action: 'client', client_id: clientId, redirect_uri: redirectUri });
+  if (!c.ok) return fatal('Bu uygulama kayıtlı değil ya da yönlendirme adresi izinli değil.');
+  document.querySelectorAll('.appName').forEach(function(el){ el.textContent = c.data.name; });
+  showConsentOrLogin();
+}
+
+$('loginBtn').onclick = async function() {
+  var email = $('email').value.trim(), pass = $('pass').value;
+  if (!email || !pass) { $('loginErr').textContent = 'E-posta ve şifre gerekli.'; return; }
+  $('loginBtn').disabled = true;
+  var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+  if (r.error) {
+    $('loginBtn').disabled = false;
+    $('loginErr').textContent = /confirm/i.test(r.error.message) ? 'E-postanı henüz doğrulamamışsın.' : 'E-posta veya şifre hatalı.';
+    return;
+  }
+  var s = await api({ action: 'session', access_token: r.data.session.access_token });
+  $('loginBtn').disabled = false;
+  if (!s.ok) { $('loginErr').textContent = 'Giriş yapıldı ama profil okunamadı. Tekrar dene.'; return; }
+  $('loginErr').textContent = '';
+  showWho(s.data.user);
+  show('consentView');
+};
+
+$('approveBtn').onclick = async function() {
+  $('approveBtn').disabled = true;
+  var token = await getToken();
+  var r = token ? await api({
+    action: 'authorize',
+    access_token: token,
+    client_id: clientId, redirect_uri: redirectUri, state: state,
+    code_challenge: codeChallenge || undefined
+  }) : { ok: false };
+  if (!r.ok) {
+    $('approveBtn').disabled = false;
+    $('consentErr').textContent = 'Yetkilendirme başarısız. Tekrar giriş yapmayı dene.';
+    return;
+  }
+  location.href = r.data.redirect;
+};
+
+$('denyBtn').onclick = function() { goBack({ error: 'access_denied' }); };
+$('switchBtn').onclick = async function() {
+  await sb.auth.signOut({ scope: 'local' });
+  show('loginView');
+};
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !$('loginView').classList.contains('hidden')) $('loginBtn').click();
+});
+
+init();
+</script>
+
+<script>
+document.getElementById('eyeBtn').addEventListener('click', function(){
+  var i = document.getElementById('pass'); i.type = i.type === 'password' ? 'text' : 'password';
+});
+// ===== YILBAŞI: kar yağışı + yeni yıl sayacı =====
+(function(){
+  var cv=document.createElement('canvas');cv.id='snowFx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var cd=document.querySelector('.logo');
+  if(cd&&cd.parentNode){
+    var n=new Date(),ny=new Date(n.getFullYear()+1,0,1),el=document.createElement('div');
+    el.className='ny-count';el.innerHTML=ny.getFullYear()+'’ye <b>'+Math.ceil((ny-n)/864e5)+'</b> gün kaldı';
+    cd.parentNode.insertBefore(el,cd.nextSibling);
+  }
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2),fl=[];
+  function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  size();window.addEventListener('resize',size);
+  for(var i=0;i<45;i++)fl.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,v:.2+Math.random()*.5,p:Math.random()*6.28});
+  (function f(){
+    cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.7)';
+    for(var j=0;j<fl.length;j++){var s=fl[j];s.y+=s.v/H*1.6;s.p+=.012;if(s.y>1.02){s.y=-.02;s.x=Math.random()}
+      cx.beginPath();cx.arc(s.x*W+Math.sin(s.p)*12,s.y*H,s.r,0,6.283);cx.fill()}
+    requestAnimationFrame(f);
+  })();
+})();
+</script>
+</body>
+</html>
