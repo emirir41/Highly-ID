@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071735">
+<title>Giriş yap · Highly ID</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--bg:#071735;--surface:#0c1f47;--border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.18);--accent:#0a6cf0;--accent2:#3d8bff;--accent3:#34d399;--text:#f5f8ff;--muted:#8093bb;--error:#f87171;--success:#34d399;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;position:relative;padding:24px 0}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+::selection{background:var(--accent);color:#fff}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;animation:drift 10s ease-in-out infinite alternate;}
+.orb-1{width:600px;height:600px;background:rgba(61,139,255,.2);top:-150px;left:-150px;animation-duration:11s;}
+.orb-2{width:500px;height:500px;background:rgba(242,193,78,.1);bottom:-120px;right:-120px;animation-duration:13s;animation-delay:-4s;}
+.orb-3{width:300px;height:300px;background:rgba(143,211,251,.08);top:50%;left:50%;animation:drift2 8s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,25px) scale(1.1)}}
+@keyframes drift2{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(calc(-50% + 20px),calc(-50% + 15px)) scale(1.05)}}
+.grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:64px 64px;}
+.card{position:relative;z-index:10;background:rgba(11,34,80,.86);border:1px solid var(--border2);border-radius:28px;width:440px;max-width:calc(100vw - 32px);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 0 0 1px rgba(10,108,240,.1),0 40px 80px rgba(0,0,0,.7);animation:slideUp .5s cubic-bezier(.16,1,.3,1) both;overflow:hidden;}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+.card-top{height:5px;background:linear-gradient(90deg,#0a6cf0,#8fd3fb,#f2c14e);}
+.card-inner{padding:40px 40px 36px;}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#fff;box-shadow:0 4px 20px rgba(99,102,241,.4);}
+.logo-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.3px;}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.04);border-radius:13px;padding:4px;margin-bottom:28px;}
+.tab{flex:1;padding:10px;border:none;background:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;border-radius:10px;cursor:pointer;transition:all .25s;}
+.tab[aria-selected="true"]{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(10,108,240,.4);}
+.head h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.3px;}
+.head p{font-size:13px;color:var(--muted);margin:6px 0 22px;line-height:1.5}
+.form{display:flex;flex-direction:column;gap:15px;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.fld{display:flex;flex-direction:column;gap:6px;}
+.fld label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;}
+.input-wrap{position:relative;}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
+.fld input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:13px 16px 13px 42px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.fld input.has-eye{padding-right:44px}
+.fld input:focus{border-color:#3d8bff;box-shadow:0 0 0 3px rgba(61,139,255,.2);}
+.fld input::placeholder{color:var(--muted);}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px;line-height:1;}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.btn{width:100%;padding:14px;background:var(--accent);border:none;border-radius:999px;color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:.3px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s,background .15s;margin-top:2px;}
+.btn:hover{transform:translateY(-1px);background:#0859c7;box-shadow:0 8px 24px rgba(10,108,240,.4);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.center{text-align:center}
+.linkbtn{background:none;border:none;color:#f2c14e;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.linkbtn:hover{text-decoration:underline;}
+.msg{border:1px solid;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:16px;}
+.msg.err{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.1);color:#fecaca;}
+.msg.ok{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.1);color:#a7f3d0;}
+.foot{position:relative;z-index:10;text-align:center;font-size:12px;color:var(--muted);margin:18px 16px 0;max-width:440px}
+.ny-count{font-size:12px;color:#b9c8e8;margin:-18px 0 24px}
+.ny-count b{color:#f2c14e;font-weight:600}
+#snowFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center}
+@media(max-width:480px){.card-inner{padding:28px 22px 24px;}.card{border-radius:20px;}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="grid"></div>
+
+<div class="wrap">
+<div class="card">
+  <div class="card-top"></div>
+  <div class="card-inner">
+
+    <div class="logo">
+      <div class="logo-icon">H</div>
+      <div class="logo-name">Highly ID</div>
+    </div>
+
+    <div id="tabs" class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" id="tab-login" data-view="login">Giriş Yap</button>
+      <button type="button" class="tab" role="tab" id="tab-signup" data-view="signup">Kayıt Ol</button>
+    </div>
+
+    <div class="head">
+      <h1 id="title"></h1>
+      <p id="sub"></p>
+    </div>
+
+    <div id="msg" class="hidden msg err" role="alert" hidden></div>
+
+    <!-- Giriş -->
+    <form id="form-login" class="form" novalidate>
+      <div class="fld"><label for="l-email">E-posta</label><div class="input-wrap"><span class="input-icon">✉️</span><input id="l-email" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div></div>
+      <div class="fld"><label for="l-pass">Şifre</label><div class="input-wrap"><span class="input-icon">🔒</span><input id="l-pass" class="has-eye" type="password" autocomplete="current-password" placeholder="••••••••"><button class="eye-btn" type="button" data-eye="l-pass" aria-label="Şifreyi göster">👁</button></div></div>
+      <button type="submit" class="btn">Giriş Yap →</button>
+      <div class="center"><button type="button" class="linkbtn" data-view="forgot">Şifremi unuttum</button></div>
+    </form>
+
+    <!-- Kayıt -->
+    <form id="form-signup" class="form" novalidate hidden>
+      <div class="fld"><label for="s-name">Ad Soyad</label><div class="input-wrap"><span class="input-icon">👤</span><input id="s-name" autocomplete="name" maxlength="50" placeholder="Adın ve soyadın"></div></div>
+      <div class="fld">
+        <label for="s-user">Kullanıcı Adı</label>
+        <div class="input-wrap"><span class="input-icon">@</span><input id="s-user" autocomplete="username" maxlength="20" placeholder="emir"></div>
+        <p class="hint">3–20 karakter; küçük harf, rakam, alt çizgi. Alınmışsa sana otomatik bir ad atanır, Profilim'den değiştirebilirsin.</p>
+      </div>
+      <div class="fld"><label for="s-email">E-posta</label><div class="input-wrap"><span class="input-icon">✉️</span><input id="s-email" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div></div>
+      <div class="fld"><label for="s-pass">Şifre</label><div class="input-wrap"><span class="input-icon">🔒</span><input id="s-pass" class="has-eye" type="password" autocomplete="new-password" placeholder="••••••••"><button class="eye-btn" type="button" data-eye="s-pass" aria-label="Şifreyi göster">👁</button></div><p class="hint">En az 8 karakter.</p></div>
+      <button type="submit" class="btn">Hesap Oluştur →</button>
+    </form>
+
+    <!-- Şifremi unuttum -->
+    <form id="form-forgot" class="form" novalidate hidden>
+      <div class="fld"><label for="f-email">E-posta</label><div class="input-wrap"><span class="input-icon">✉️</span><input id="f-email" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div></div>
+      <button type="submit" class="btn">Sıfırlama bağlantısı gönder</button>
+      <div class="center"><button type="button" class="linkbtn" data-view="login">Girişe dön</button></div>
+    </form>
+
+    <!-- Yeni şifre (e-postadaki bağlantıdan gelince) -->
+    <form id="form-recovery" class="form" novalidate hidden>
+      <div class="fld"><label for="r-pass">Yeni Şifre</label><div class="input-wrap"><span class="input-icon">🔒</span><input id="r-pass" class="has-eye" type="password" autocomplete="new-password" placeholder="••••••••"><button class="eye-btn" type="button" data-eye="r-pass" aria-label="Şifreyi göster">👁</button></div><p class="hint">En az 8 karakter.</p></div>
+      <div class="fld"><label for="r-pass2">Yeni Şifre (tekrar)</label><div class="input-wrap"><span class="input-icon">🔒</span><input id="r-pass2" class="has-eye" type="password" autocomplete="new-password" placeholder="••••••••"><button class="eye-btn" type="button" data-eye="r-pass2" aria-label="Şifreyi göster">👁</button></div></div>
+      <button type="submit" class="btn">Şifreyi kaydet</button>
+    </form>
+
+  </div>
+</div>
+<p class="foot">Highly ID, Highly uygulamalarına tek hesapla giriş yapmanı sağlar.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* dashboard.html ile AYNI değerleri gir */
+const SUPABASE_URL = 'https://ttuxfivcwdpyvhmybbna.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0dXhmaXZjd2RweXZobXliYm5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxNjcyODAsImV4cCI6MjA4ODc0MzI4MH0.tjpNvX5iJBY4dxk3FdeO6exlGVUYOZYRuCSFNfwA5M0';
+const DASHBOARD_URL = 'dashboard.html';
+
+const $ = s => document.querySelector(s);
+const VIEWS = {
+    login:    { title: 'Highly ID ile giriş yap', sub: 'Hesabınla devam et.' },
+    signup:   { title: 'Hesap oluştur', sub: 'Tek hesapla tüm Highly uygulamalarına gir.' },
+    forgot:   { title: 'Şifreni sıfırla', sub: 'E-posta adresine bir sıfırlama bağlantısı göndereceğiz.' },
+    recovery: { title: 'Yeni şifre belirle', sub: 'Hesabın için yeni bir şifre yaz.' }
+};
+let sb;
+
+/* ---------- Arayüz ---------- */
+function message(text, tone = 'err') {
+    const m = $('#msg');
+    if (!text) { m.hidden = true; return; }
+    m.textContent = text;
+    m.className = 'msg ' + (tone === 'ok' ? 'ok' : 'err');
+    m.hidden = false;
+}
+function show(view, msg, tone) {
+    Object.keys(VIEWS).forEach(v => { $('#form-' + v).hidden = v !== view; });
+    $('#title').textContent = VIEWS[view].title;
+    $('#sub').textContent = VIEWS[view].sub;
+    $('#tabs').hidden = view === 'forgot' || view === 'recovery';
+    ['login', 'signup'].forEach(v => $('#tab-' + v).setAttribute('aria-selected', String(v === view)));
+    document.title = VIEWS[view].title + ' · Highly ID';
+    message(msg, tone);
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-view]');
+    if (b) show(b.dataset.view);
+});
+async function busy(btn, fn) {
+    if (btn) btn.disabled = true;
+    try { return await fn(); } finally { if (btn) btn.disabled = false; }
+}
+function friendly(err) {
+    const code = (err && (err.code || err.status)) ? String(err.code || err.status) : '';
+    const t = (err && err.message || '').toLowerCase();
+    if (t.includes('invalid login') || code === 'invalid_credentials') return 'E-posta veya şifre yanlış.';
+    if (t.includes('not confirmed') || code === 'email_not_confirmed') return 'E-postanı henüz onaylamadın. Gelen kutundaki bağlantıya tıkla.';
+    if (t.includes('rate limit') || t.includes('too many')) return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+    if (t.includes('password') && t.includes('characters')) return 'Şifre en az 8 karakter olmalı.';
+    if (t.includes('same password')) return 'Yeni şifre eskisiyle aynı olamaz.';
+    return `Giriş reddedildi (${code || '400'}): ${err && err.message ? err.message : 'Bilinmeyen hata'}`;
+}
+
+/* ---------- Yönlendirme ---------- */
+// ?next=... yalnızca aynı siteye ait yollara izin verir (open-redirect koruması)
+function target() {
+    const next = new URLSearchParams(location.search).get('next');
+    if (next) {
+        try {
+            const u = new URL(next, location.href);
+            if (u.origin === location.origin) return u.pathname + u.search + u.hash;
+        } catch { /* geçersiz adres: varsayılana düş */ }
+    }
+    return DASHBOARD_URL;
+}
+const go = () => location.replace(target());
+
+function deviceName() {
+    const ua = navigator.userAgent;
+    const b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Tarayıcı';
+    const o = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Bilinmeyen sistem';
+    return `${b} · ${o}`;
+}
+
+/* ---------- Formlar ---------- */
+$('#form-login').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('#l-email').value.trim().toLowerCase();
+    const password = $('#l-pass').value;
+    if (!email || !password) return message('E-posta ve şifreni yaz.');
+    if (!sb) return message('Supabase istemcisi hazır değil, sayfayı yenile.');
+    busy(e.submitter, async () => {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return message(friendly(error));
+        const { error: logErr } = await sb.from('audit_logs').insert({
+            user_id: data.user.id,
+            kind: 'login',
+            text: `Giriş yapıldı (${deviceName()})`
+        });
+        if (logErr) console.warn('audit_logs insert:', logErr.message);
+        go();
+    });
+});
+
+$('#form-signup').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#s-name').value.trim(), username = $('#s-user').value.trim().toLowerCase(), email = $('#s-email').value.trim(), password = $('#s-pass').value;
+    if (name.length < 2) return message('Ad soyad en az 2 karakter olmalı.');
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return message('Kullanıcı adı 3–20 karakter olmalı; yalnızca küçük harf, rakam ve alt çizgi kullan.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message('Geçerli bir e-posta adresi yaz.');
+    if (password.length < 8) return message('Şifre en az 8 karakter olmalı.');
+    busy(e.submitter, async () => {
+        const { data, error } = await sb.auth.signUp({
+            email, password,
+            options: { data: { full_name: name, username }, emailRedirectTo: location.origin + location.pathname }
+        });
+        if (error) return message(friendly(error));
+        // E-posta onayı açıkken kayıtlı adresle kayıt denemesi hata vermez, kimlik listesi boş döner
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+            return show('login', 'Bu e-posta ile zaten bir hesap var. Giriş yapabilirsin.');
+        }
+        if (data.session) return go();
+        show('login', 'Hesabını oluşturduk. E-postana gelen bağlantıyla onayla, sonra giriş yap.', 'ok');
+    });
+});
+
+$('#form-forgot').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('#f-email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message('Geçerli bir e-posta adresi yaz.');
+    busy(e.submitter, async () => {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        if (error) return message(friendly(error));
+        // Hesap var mı yok mu belli etmeyen ortak yanıt
+        show('login', 'Bu adres kayıtlıysa sıfırlama bağlantısı gönderildi. Gelen kutunu kontrol et.', 'ok');
+    });
+});
+
+$('#form-recovery').addEventListener('submit', e => {
+    e.preventDefault();
+    const p1 = $('#r-pass').value, p2 = $('#r-pass2').value;
+    if (p1.length < 8) return message('Şifre en az 8 karakter olmalı.');
+    if (p1 !== p2) return message('Şifreler eşleşmiyor.');
+    busy(e.submitter, async () => {
+        const { data, error } = await sb.auth.updateUser({ password: p1 });
+        if (error) return message(friendly(error));
+        await sb.from('audit_logs').insert({ user_id: data.user.id, kind: 'password', text: 'Şifre sıfırlandı' });
+        go();
+    });
+});
+
+/* ---------- Başlat ---------- */
+async function init() {
+    show('login');
+    if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_ANON_KEY.includes('YOUR-ANON')) {
+        return message('Dosyanın üstündeki SUPABASE_URL ve SUPABASE_ANON_KEY değerlerini doldur.');
+    }
+    if (!window.supabase) return message('Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') show('recovery'); });
+
+    // Sıfırlama bağlantısından geldiyse otomatik yönlendirme yapma
+    if (/type=recovery/.test(location.hash)) return;
+
+    // getUser sunucuda doğrular; eski/geçersiz oturum dashboard ile arasında döngü yaratmasın
+    const { data: { user }, error } = await sb.auth.getUser();
+    if (user && !error) return go();
+    if (error) await sb.auth.signOut({ scope: 'local' });
+}
+init();
+})();
+</script>
+
+<script>
+// Şifre göster/gizle
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-eye]'); if(!b) return;
+  var i = document.getElementById(b.dataset.eye);
+  i.type = i.type === 'password' ? 'text' : 'password';
+});
+
+// ===== YILBAŞI: kar yağışı + yeni yıl sayacı =====
+(function(){
+  var cv=document.createElement('canvas');cv.id='snowFx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var cd=document.querySelector('.logo');
+  if(cd&&cd.parentNode){
+    var n=new Date(),ny=new Date(n.getFullYear()+1,0,1),el=document.createElement('div');
+    el.className='ny-count';el.innerHTML=ny.getFullYear()+'’ye <b>'+Math.ceil((ny-n)/864e5)+'</b> gün kaldı';
+    cd.parentNode.insertBefore(el,cd.nextSibling);
+  }
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2),fl=[];
+  function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  size();window.addEventListener('resize',size);
+  for(var i=0;i<45;i++)fl.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,v:.2+Math.random()*.5,p:Math.random()*6.28});
+  (function f(){
+    cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.7)';
+    for(var j=0;j<fl.length;j++){var s=fl[j];s.y+=s.v/H*1.6;s.p+=.012;if(s.y>1.02){s.y=-.02;s.x=Math.random()}
+      cx.beginPath();cx.arc(s.x*W+Math.sin(s.p)*12,s.y*H,s.r,0,6.283);cx.fill()}
+    requestAnimationFrame(f);
+  })();
+})();
+</script>
+</body>
+</html>
