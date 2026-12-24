@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#071735">
+    <title>Profilim · Highly ID</title>
+
+    <!-- Tailwind v4 CDN + FontAwesome -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --bg:#071735; --surface:#0c1f47; --border:rgba(255,255,255,.07); --border2:rgba(255,255,255,.12); --accent:#0a6cf0; --accent2:#3d8bff; --accent3:#34d399; --text:#f5f8ff; --muted:#8093bb; --error:#f87171; --success:#34d399; }
+        body { font-family: 'DM Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+        h1, h2, h3, .logo-name, .btn, .badge { font-family: 'Syne', 'DM Sans', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+        ::selection { background: var(--accent); color: #fff; }
+        :focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+        /* Arka plan: orb + ızgara (giriş sayfasıyla aynı) */
+        .orb { position: absolute; border-radius: 50%; filter: blur(90px); animation: drift 10s ease-in-out infinite alternate; }
+        .orb-1 { width: 600px; height: 600px; background: rgba(10,108,240,.15); top: -150px; left: -150px; animation-duration: 11s; }
+        .orb-2 { width: 500px; height: 500px; background: rgba(61,139,255,.10); bottom: -120px; right: -120px; animation-duration: 13s; animation-delay: -4s; }
+        .orb-3 { width: 300px; height: 300px; background: rgba(52,211,153,.08); top: 50%; left: 50%; animation: drift2 8s ease-in-out infinite alternate; }
+        @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,25px) scale(1.1); } }
+        @keyframes drift2 { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(calc(-50% + 20px), calc(-50% + 15px)) scale(1.05); } }
+        .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px); background-size: 64px 64px; }
+
+        /* Kart: giriş sayfasındaki .card ile aynı (üstte renkli şerit) */
+        .glass { position: relative; overflow: hidden; background: rgba(11,34,80,.9); border: 1px solid var(--border2); border-radius: 1.5rem; backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            box-shadow: 0 0 0 1px rgba(10,108,240,.1), 0 24px 60px rgba(0,0,0,.55); animation: slideUp .5s cubic-bezier(.16,1,.3,1) both; }
+        .glass::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg,#0a6cf0,#8fd3fb,#f2c14e); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(.98); } to { opacity: 1; transform: none; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+        /* Logo */
+        .logo-h { width: 2.25rem; height: 2.25rem; border-radius: 11px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.05rem; color: #fff; box-shadow: 0 4px 20px rgba(10,108,240,.4); flex-shrink: 0; }
+        .logo-name { font-size: 1.3rem; font-weight: 800; letter-spacing: -.3px; }
+        .logo-badge { margin-left: auto; font-size: 10px; font-weight: 700; font-family: 'Syne', sans-serif; letter-spacing: .5px; text-transform: uppercase; color: var(--accent2); background: rgba(61,139,255,.1); border: 1px solid rgba(61,139,255,.2); padding: 4px 10px; border-radius: 999px; }
+
+        /* Yan menü */
+        .nav-link { display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; border-radius: 12px; color: var(--muted); font-size: .9rem; font-weight: 500; transition: all .25s; }
+        .nav-link:hover { background: rgba(255,255,255,.05); color: var(--text); }
+        .nav-link[aria-current="page"] { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 14px rgba(10,108,240,.35); }
+        .tab-link { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .6rem .25rem .5rem; font-size: .68rem; color: var(--muted); font-weight: 500; transition: color .2s; }
+        .tab-link[aria-current="page"] { color: var(--accent2); }
+
+        /* Form elemanları */
+        .lbl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .8px; text-transform: uppercase; margin-bottom: .4rem; }
+        .hint { font-size: .75rem; color: var(--muted); margin-top: .35rem; line-height: 1.5; }
+        .err { font-size: .78rem; color: var(--error); margin-top: .35rem; }
+        .field { width: 100%; background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: .9rem; outline: none; transition: border-color .2s, box-shadow .2s; }
+        .field::placeholder { color: var(--muted); }
+        .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,108,240,.15); }
+        .field[aria-invalid="true"] { border-color: var(--error); }
+
+        /* Butonlar */
+        .btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 13px; padding: .75rem 1.1rem; font-weight: 700; font-size: .875rem; letter-spacing: .3px; cursor: pointer; transition: transform .15s, box-shadow .15s, background .2s; border: 1px solid transparent; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .btn-sm { padding: .45rem .8rem; font-size: .78rem; border-radius: 11px; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+        .btn-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,.12), transparent); pointer-events: none; }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(10,108,240,.4); }
+        .btn-ghost { background: rgba(255,255,255,.05); border-color: var(--border2); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 500; letter-spacing: 0; }
+        .btn-ghost:hover { background: rgba(255,255,255,.09); }
+        .btn-danger { background: rgba(248,113,113,.08); border-color: rgba(248,113,113,.2); color: var(--error); font-family: 'DM Sans', sans-serif; font-weight: 500; letter-spacing: 0; }
+        .btn-danger:hover { background: rgba(248,113,113,.15); }
+        .btn-danger-solid { background: #ef4444; color: #fff; }
+        .btn-danger-solid:hover { background: #f87171; }
+
+        /* Rozetler */
+        .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; border: 1px solid; }
+        .badge-ok { background: rgba(52,211,153,.1); border-color: rgba(52,211,153,.25); color: var(--accent3); }
+        .badge-blue { background: rgba(61,139,255,.1); border-color: rgba(61,139,255,.2); color: var(--accent2); }
+        .badge-warn { background: rgba(245,158,11,.12); border-color: rgba(251,191,36,.35); color: #fcd34d; }
+
+        /* Kimlik kartı */
+        .idcard { border-radius: 1.5rem; padding: 1px; background: linear-gradient(140deg, #0a6cf0, rgba(61,139,255,.35) 45%, #34d399); box-shadow: 0 0 44px rgba(10,108,240,.25); animation: slideUp .5s cubic-bezier(.16,1,.3,1) both; }
+        .idcard-in { position: relative; overflow: hidden; border-radius: calc(1.5rem - 1px); padding: 1.5rem;
+            background: radial-gradient(120% 80% at 0% 0%, rgba(10,108,240,.26), transparent 60%), radial-gradient(90% 70% at 100% 100%, rgba(52,211,153,.14), transparent 60%), var(--surface); }
+        .idcard-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+            background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 14px 14px;
+            mask-image: linear-gradient(160deg, transparent 30%, #000 100%); -webkit-mask-image: linear-gradient(160deg, transparent 30%, #000 100%); }
+        .idcard-in > * { position: relative; z-index: 1; }
+        .av { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(255,255,255,.06); border: 1px solid var(--border2); box-shadow: 0 0 0 3px rgba(10,108,240,.2), 0 6px 20px rgba(10,108,240,.25); flex-shrink: 0; }
+        .av img { width: 100%; height: 100%; object-fit: cover; }
+
+        .emoji-btn { width: 2.5rem; height: 2.5rem; border-radius: 12px; font-size: 1.15rem; background: rgba(255,255,255,.05); border: 1px solid var(--border); cursor: pointer; transition: background .15s; }
+        .emoji-btn:hover { background: rgba(255,255,255,.1); }
+        .emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: rgba(10,108,240,.2); box-shadow: 0 0 0 3px rgba(10,108,240,.15); }
+
+        .code-box { display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 12px; padding: .5rem .5rem .5rem .85rem; font-size: .8rem; color: #cbd5e1; }
+        .code-box > span { overflow-wrap: anywhere; }
+
+        /* Diyalog */
+        dialog { background: transparent; border: 0; padding: 0; color: inherit; max-width: none; }
+        dialog::backdrop { background: rgba(7,23,53,.8); backdrop-filter: blur(4px); }
+        .dlg-box { position: relative; overflow: hidden; width: min(92vw, 30rem); background: rgba(11,34,80,.98); border: 1px solid var(--border2); border-radius: 1.5rem; padding: 1.75rem 1.5rem 1.5rem; box-shadow: 0 0 0 1px rgba(10,108,240,.1), 0 40px 80px rgba(0,0,0,.7); animation: slideUp .3s cubic-bezier(.16,1,.3,1) both; }
+        .dlg-box::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg,#0a6cf0,#8fd3fb,#f2c14e); }
+
+        /* Bildirim */
+        @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .toast { animation: toast-in .25s ease-out; background: #0c1f47; border: 1px solid var(--border2); border-radius: 12px; padding: .75rem 1.1rem; font-size: .85rem; display: flex; align-items: center; gap: .6rem; box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+
+        .tl-dot { position: absolute; left: -2.2rem; top: .05rem; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: .68rem; background: var(--surface); border: 1px solid; }
+
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+            .plan-row { display:flex; flex-wrap:wrap; gap:.75rem 1.25rem; align-items:center; justify-content:space-between; padding:1.25rem 1.5rem; border-bottom:1px solid var(--border); }
+        .plan-row:last-child { border-bottom:0; }
+        .plan-row.on { background:rgba(10,108,240,.09); box-shadow:inset 3px 0 var(--accent); }
+        .seg[aria-pressed="true"] { background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; }
+    
+        /* Giriş ekranı görünümü */
+        :root { --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.18); }
+        .orb-1 { background:rgba(61,139,255,.2); }
+        .orb-2 { background:rgba(242,193,78,.1); }
+        .orb-3 { background:rgba(143,211,251,.08); }
+        .glass, .dlg-box { background:rgba(11,34,80,.86); border-color:var(--border2); border-radius:28px; }
+        .glass::before, .dlg-box::before { height:5px; }
+        .logo-h { width:40px; height:40px; background:linear-gradient(135deg,#6366f1,#4f46e5); }
+        .btn, .btn-sm { border-radius:999px; }
+        .btn-primary, .seg[aria-pressed="true"] { background:var(--accent); }
+        .btn-primary::after { display:none; }
+        .btn-primary:hover:not(:disabled) { background:#0859c7; box-shadow:0 8px 24px rgba(10,108,240,.4); }
+        .nav-link[aria-current="page"] { background:var(--accent); box-shadow:0 4px 14px rgba(10,108,240,.4); }
+        .tab-link[aria-current="page"] { color:#f2c14e; }
+        .field:focus { border-color:#3d8bff; box-shadow:0 0 0 3px rgba(61,139,255,.2); }
+        .idcard { border-radius:28px; background:linear-gradient(140deg,#0a6cf0,#8fd3fb 50%,#f2c14e); }
+        .idcard-in { border-radius:27px; }
+        .ny-count { font-size:12px; color:#b9c8e8; margin-top:.5rem; }
+        .ny-count b { color:#f2c14e; font-weight:600; }
+        #snowFx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Arka plan: orb + ızgara -->
+    <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="bg-grid"></div>
+    </div>
+
+    <!-- Masaüstü yan menü -->
+    <aside class="hidden md:flex fixed inset-y-0 left-0 w-64 flex-col p-4 border-r border-white/[0.07] bg-[#0c1f47]/80 backdrop-blur-xl z-30">
+        <a href="#profil" class="flex items-center gap-2.5 px-1 pt-1">
+            <div class="logo-h">H</div>
+            <span class="logo-name">Highly ID</span><span class="logo-badge">v2.0</span>
+        </a>
+        <nav id="side-nav" class="mt-8 flex flex-col gap-1" aria-label="Ana menü"></nav>
+        <div class="mt-auto">
+            <div id="side-user" class="flex items-center gap-3 p-2"></div>
+            <button type="button" class="btn btn-ghost btn-sm w-full mt-2" data-action="logout"><i class="fa-solid fa-right-from-bracket"></i> Çıkış yap</button>
+        </div>
+    </aside>
+
+    <!-- Mobil üst çubuk -->
+    <header class="md:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between border-b border-white/[0.07] bg-[#0c1f47]/85 backdrop-blur-xl">
+        <div class="flex items-center gap-2">
+            <div class="logo-h">H</div>
+            <span class="logo-name" style="font-size:1.15rem">Highly ID</span>
+        </div>
+        <div id="top-user"></div>
+    </header>
+
+    <!-- Mobil alt menü -->
+    <nav id="tab-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-4 border-t border-white/[0.07] bg-[#0c1f47]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]" aria-label="Ana menü"></nav>
+
+    <main class="md:pl-64">
+        <div class="max-w-5xl mx-auto px-4 sm:px-8 py-6 md:py-10 pb-28 md:pb-12">
+
+            <!-- 1. PROFİLİM -->
+            <section id="sec-profil" aria-labelledby="h-profil">
+                <header class="mb-6">
+                    <h1 id="h-profil" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Profilim</h1>
+                    <p class="text-slate-400 mt-1 text-sm max-w-xl">Highly ID kimliğin. Bu bilgiler, giriş yaptığın uygulamalarla yalnızca verdiğin izin kadar paylaşılır.</p>
+                </header>
+
+                <div class="grid lg:grid-cols-[22rem_minmax(0,1fr)] gap-6 items-start">
+                    <div id="id-card" class="lg:sticky lg:top-6"></div>
+
+                    <div class="space-y-6">
+                        <form id="profile-form" class="glass p-5 sm:p-6" novalidate>
+                            <h2 class="font-bold text-lg mb-4">Profil bilgileri</h2>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="lbl" for="f-name">Ad soyad</label>
+                                    <input id="f-name" class="field" autocomplete="name" maxlength="50">
+                                    <p class="err" id="f-name-err" hidden></p>
+                                </div>
+                                <div>
+                                    <label class="lbl" for="f-username">Kullanıcı adı</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8093bb] text-sm">@</span>
+                                        <input id="f-username" class="field" style="padding-left:1.7rem" autocomplete="username" maxlength="20">
+                                    </div>
+                                    <p class="err" id="f-username-err" hidden></p>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="lbl" for="f-email">E-posta</label>
+                                    <input id="f-email" type="email" class="field" autocomplete="email">
+                                    <p class="hint">Adresini değiştirirsen yenisini doğrulaman gerekir.</p>
+                                    <p class="err" id="f-email-err" hidden></p>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span class="lbl">Profil fotoğrafı</span>
+                                    <div id="emoji-row" class="flex flex-wrap gap-2" role="group" aria-label="Emoji avatar seç"></div>
+                                    <label class="lbl mt-4" for="f-avatar">Ya da fotoğraf adresi</label>
+                                    <input id="f-avatar" type="url" class="field" placeholder="https://ornek.com/foto.jpg" inputmode="url">
+                                    <p class="hint">Adres girersen emoji yerine fotoğrafın görünür.</p>
+                                    <p class="err" id="f-avatar-err" hidden></p>
+                                </div>
+                            </div>
+                            <div class="mt-5 flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+                                <button type="button" class="btn btn-ghost" data-action="reset-profile">Geri al</button>
+                            </div>
+                        </form>
+
+                        <form id="password-form" class="glass p-5 sm:p-6" novalidate>
+                            <h2 class="font-bold text-lg mb-4">Şifre değiştir</h2>
+                            <div class="space-y-4 max-w-md">
+                                <div>
+                                    <label class="lbl" for="pw-old">Mevcut şifre</label>
+                                    <div class="relative">
+                                        <input id="pw-old" type="password" class="field" style="padding-right:2.8rem" autocomplete="current-password">
+                                        <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 text-slate-400 hover:text-slate-200" data-action="toggle-pw" data-target="pw-old" aria-label="Şifreyi göster"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                    <p class="err" id="pw-old-err" hidden></p>
+                                </div>
+                                <div>
+                                    <label class="lbl" for="pw-new">Yeni şifre</label>
+                                    <div class="relative">
+                                        <input id="pw-new" type="password" class="field" style="padding-right:2.8rem" autocomplete="new-password">
+                                        <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 text-slate-400 hover:text-slate-200" data-action="toggle-pw" data-target="pw-new" aria-label="Şifreyi göster"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                    <div id="pw-meter" class="mt-2" hidden>
+                                        <div class="grid grid-cols-4 gap-1" id="pw-bars"></div>
+                                        <p class="hint" id="pw-label"></p>
+                                    </div>
+                                    <p class="err" id="pw-new-err" hidden></p>
+                                </div>
+                                <div>
+                                    <label class="lbl" for="pw-again">Yeni şifre (tekrar)</label>
+                                    <input id="pw-again" type="password" class="field" autocomplete="new-password">
+                                    <p class="err" id="pw-again-err" hidden></p>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-5">Şifreyi değiştir</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. BAĞLI UYGULAMALAR -->
+            <section id="sec-uygulamalar" aria-labelledby="h-uygulamalar" hidden>
+                <header class="mb-6">
+                    <h1 id="h-uygulamalar" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bağlı uygulamalar</h1>
+                    <p class="text-slate-400 mt-1 text-sm max-w-xl">Highly ID ile giriş yaptığın uygulamalar ve onlara verdiğin izinler. Erişimi istediğin an kaldırabilirsin.</p>
+                </header>
+                <div id="apps-list" class="grid gap-4"></div>
+            </section>
+
+            <!-- 3. GÜVENLİK VE GİRİŞLER -->
+            <section id="sec-guvenlik" aria-labelledby="h-guvenlik" hidden>
+                <header class="mb-6">
+                    <h1 id="h-guvenlik" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Güvenlik ve girişler</h1>
+                    <p class="text-slate-400 mt-1 text-sm max-w-xl">Açık oturumların ve hesabındaki son hareketler.</p>
+                </header>
+                <div class="grid lg:grid-cols-2 gap-6 items-start">
+                    <div class="glass p-5 sm:p-6">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <h2 class="font-bold text-lg">Açık oturumlar</h2>
+                            <button type="button" class="btn btn-danger btn-sm" id="end-others" data-action="end-others">Diğerlerini kapat</button>
+                        </div>
+                        <ul id="sessions-list" class="divide-y divide-white/[0.07]"></ul>
+                        <p class="hint mt-4">Diğer cihazların listesi güvenlik nedeniyle gösterilmez. Şüphelendiğin bir durum olursa "Diğerlerini kapat" ile hepsini tek seferde sonlandırabilirsin.</p>
+                    </div>
+                    <div class="glass p-5 sm:p-6">
+                        <h2 class="font-bold text-lg mb-5">Hesap hareketleri</h2>
+                        <ol id="log-list" class="relative ml-7 border-l border-white/10 space-y-5"></ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-abonelikler" aria-labelledby="h-abone" hidden>
+                <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h1 id="h-abone" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Abonelikler</h1>
+                        <p class="text-slate-400 mt-1 text-sm">Mevcut planın: <b id="s-current">Highly Free</b> <span id="s-exp"></span></p>
+                    </div>
+                    <div class="flex gap-2" role="group" aria-label="Ödeme dönemi">
+                        <button type="button" class="btn btn-ghost btn-sm seg" data-period="m" aria-pressed="true">Aylık</button>
+                        <button type="button" class="btn btn-ghost btn-sm seg" data-period="y" aria-pressed="false">Yıllık (tahmini %17 indirim)</button>
+                    </div>
+                </header>
+                <div id="s-plans" class="glass pt-1"></div>
+
+                <div class="grid lg:grid-cols-2 gap-6 mt-6 items-start">
+                    <div class="glass p-5 sm:p-6">
+                        <h2 class="font-bold text-lg mb-3">Kimler paylaşabilir?</h2>
+                        <p class="text-sm font-semibold">Highly Ekstra Duo</p>
+                        <p class="text-slate-400 text-sm mt-1">Aynı adreste yaşayan 2 kişi içindir. Herkes kendi Highly ID’siyle girer.</p>
+                        <p class="text-sm font-semibold mt-4">Highly Ekstra Aile</p>
+                        <p class="text-slate-400 text-sm mt-1">Aynı adreste yaşayan, en fazla 4 kişilik aileler içindir. 1 yönetici ve davet ettiği 3 aile üyesi; herkesin kendi Highly ID’si olur.</p>
+                        <p class="hint mt-4">Farklı adreste yaşayanlar ve arkadaş grupları bu planları paylaşamaz. Diğer planlar tek kişiliktir.</p>
+                    </div>
+                    <div class="glass p-5 sm:p-6">
+                        <label class="flex items-center justify-between gap-3 cursor-pointer font-bold">Gelecek modüller (taslak) <input type="checkbox" role="switch" id="s-future" class="w-5 h-5 accent-sky-500"></label>
+                        <p id="s-future-text" class="text-slate-400 text-sm mt-3" hidden>Nar, Pass ve yeni servisler eklendiğinde Ekstra, Duo ve Aile kapsamına otomatik dahil olur.</p>
+                    </div>
+                </div>
+
+                <div class="glass p-5 sm:p-6 mt-6" id="s-survey">
+                    <h2 class="font-bold text-lg">Kısa anket <span class="text-slate-400 font-normal text-sm">(isteğe bağlı)</span></h2>
+                    <p class="text-slate-400 text-sm mt-1">Planlar henüz taslak. Fikrin bize yardımcı olur.</p>
+                    <div id="s-sv-form" class="mt-4 space-y-4">
+                        <label class="block text-sm">Hangi plan ilgini çekiyor?
+                            <select id="sv-plan" class="mt-2 w-full rounded-xl p-3 text-sm" style="background:rgba(255,255,255,.05);border:1px solid var(--border2)">
+                                <option value="highly_tools">Highly Tools</option>
+                                <option value="highly_ekstra" selected>Highly Ekstra</option>
+                                <option value="highly_duo">Highly Ekstra Duo</option>
+                                <option value="highly_family">Highly Ekstra Aile</option>
+                            </select>
+                        </label>
+                        <div>
+                            <p class="text-sm">Bu planı alma ihtimalin ne kadar?</p>
+                            <div class="flex gap-2 mt-2" role="group" aria-label="Alma ihtimali">
+                                <button type="button" class="btn btn-ghost btn-sm seg" data-like="1" aria-pressed="false">1</button>
+                                <button type="button" class="btn btn-ghost btn-sm seg" data-like="2" aria-pressed="false">2</button>
+                                <button type="button" class="btn btn-ghost btn-sm seg" data-like="3" aria-pressed="false">3</button>
+                                <button type="button" class="btn btn-ghost btn-sm seg" data-like="4" aria-pressed="false">4</button>
+                                <button type="button" class="btn btn-ghost btn-sm seg" data-like="5" aria-pressed="false">5</button>
+                            </div>
+                            <p class="hint mt-1">1 = çok az, 5 = çok yüksek</p>
+                        </div>
+                        <div id="sv-why" hidden>
+                            <p id="sv-why-q" class="text-sm"></p>
+                            <div id="sv-chips" class="flex flex-wrap gap-2 mt-2"></div>
+                            <textarea id="sv-note" rows="3" maxlength="500" class="mt-3 w-full rounded-xl p-3 text-sm" placeholder="İstersen kendi cümlelerinle yaz" style="background:rgba(255,255,255,.05);border:1px solid var(--border2)"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="sv-send" disabled>Gönder</button>
+                    </div>
+                    <p id="s-sv-done" class="text-sm mt-4" hidden style="color:var(--accent3)">Teşekkürler, cevabın kaydedildi.</p>
+                </div>
+                <p class="hint mt-4">Fiyatlar, kota detayları ve modül kapsamları taslak aşamasındadır; canlı tahsilat öncesi mağaza ve yasal koşulları doğrulanmalıdır.</p>
+
+                </section>
+
+            <!-- 4. GELİŞTİRİCİ -->
+            <section id="sec-gelistirici" aria-labelledby="h-gelistirici" hidden>
+                <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h1 id="h-gelistirici" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Geliştirici</h1>
+                        <p class="text-slate-400 mt-1 text-sm max-w-xl">Uygulamanda Highly ID ile giriş yapılmasını sağlayan client bilgilerini ve yönlendirme adreslerini yönet.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" data-action="new-app"><i class="fa-solid fa-plus"></i> Yeni uygulama oluştur</button>
+                </header>
+                <div id="dev-list" class="grid gap-4"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="boot" class="fixed inset-0 z-[80] bg-[#071735] flex items-center justify-center px-6 text-center text-slate-400 text-sm"><span id="boot-msg"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Yükleniyor…</span></div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+    <div id="toasts" class="fixed z-[60] right-4 left-4 sm:left-auto bottom-24 md:bottom-6 flex flex-col gap-2 items-end pointer-events-none" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Supabase ayarları ---------- */
+const SUPABASE_URL = 'https://ttuxfivcwdpyvhmybbna.supabase.co';   // Supabase → Project Settings → API → Project URL
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0dXhmaXZjd2RweXZobXliYm5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxNjcyODAsImV4cCI6MjA4ODc0MzI4MH0.tjpNvX5iJBY4dxk3FdeO6exlGVUYOZYRuCSFNfwA5M0';                   // aynı sayfadaki "anon public" anahtar (service_role DEĞİL)
+const LOGIN_URL = 'login.html';
+
+/* ---------- Yardımcılar ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDT = d => (d instanceof Date && !isNaN(d)) ? new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d) : '—';
+const fmtD = d => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+function randToken(len) {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const a = new Uint32Array(len); crypto.getRandomValues(a);
+    return Array.from(a, n => chars[n % chars.length]).join('');
+}
+async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+async function busy(btn, fn) {
+    if (btn) btn.disabled = true;
+    try { return await fn(); } finally { if (btn) btn.disabled = false; }
+}
+function fail(err, msg) { console.error(err); toast(msg, 'err'); }
+function bootMessage(html) { $('#boot-msg').innerHTML = html; }
+
+/* ---------- Durum (Supabase'ten dolar) ---------- */
+const state = { uid: null, user: null, apps: [], sessions: [], logs: [], devApps: [], plan: 'free', features: [] };
+const DEV_PLANS = ['ekstra', 'duo', 'family', 'highly_ekstra', 'highly_duo', 'highly_family']; // Geliştirici sekmesini açan planlar
+const SCOPES = {
+    profile: { label: 'Temel profil', desc: 'Ad soyad, kullanıcı adı ve profil fotoğrafın', icon: 'fa-user' },
+    email: { label: 'E-posta', desc: 'E-posta adresin ve doğrulama durumu', icon: 'fa-envelope' }
+};
+const scopeInfo = s => SCOPES[s] || { label: s, desc: 'Bu uygulamaya verilmiş izin', icon: 'fa-key' };
+const EMOJIS = ['🚀', '🦊', '🐺', '🌙', '⚡', '🎧', '🧠', '🔥'];
+const LOG_STYLE = {
+    login: ['fa-right-to-bracket', 'border-sky-400/50 text-sky-300'],
+    grant: ['fa-check', 'border-emerald-400/50 text-emerald-300'],
+    revoke: ['fa-ban', 'border-rose-400/50 text-rose-300'],
+    password: ['fa-key', 'border-amber-400/50 text-amber-300'],
+    profile: ['fa-user-pen', 'border-violet-400/50 text-violet-300'],
+    session: ['fa-power-off', 'border-slate-400/50 text-slate-300'],
+    dev: ['fa-code', 'border-sky-400/50 text-sky-300']
+};
+let draft = {};
+let sb;
+
+/* ---------- Bildirim ve kayıt ---------- */
+function toast(msg, tone = 'ok') {
+    const el = document.createElement('div');
+    el.className = 'toast pointer-events-auto';
+    const ic = tone === 'ok' ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : '<i class="fa-solid fa-circle-exclamation text-rose-400"></i>';
+    el.innerHTML = ic + '<span>' + esc(msg) + '</span>';
+    $('#toasts').appendChild(el);
+    setTimeout(() => el.remove(), 3600);
+}
+async function addLog(kind, text) {
+    const { data, error } = await sb.from('audit_logs').insert({ user_id: state.uid, kind, text }).select('created_at').single();
+    if (error) console.error(error);
+    state.logs.unshift({ t: data ? new Date(data.created_at) : new Date(), kind, text });
+    renderLogs();
+}
+
+/* ---------- Avatar ---------- */
+function avatarHTML(u, size, font) {
+    const inner = u.avatarUrl
+        ? `<img src="${esc(u.avatarUrl)}" alt="" referrerpolicy="no-referrer" data-fb="${esc(u.emoji)}">`
+        : esc(u.emoji);
+    return `<span class="av" style="width:${size}px;height:${size}px;font-size:${font}px;border-radius:50%">${inner}</span>`;
+}
+document.addEventListener('error', e => {
+    if (e.target.tagName === 'IMG' && e.target.dataset.fb) e.target.parentElement.textContent = e.target.dataset.fb;
+}, true);
+
+/* ---------- Gezinme ---------- */
+const NAV = [
+    { id: 'profil', label: 'Profilim', short: 'Profil', icon: 'fa-user' },
+    { id: 'uygulamalar', label: 'Bağlı uygulamalar', short: 'Uygulamalar', icon: 'fa-link' },
+    { id: 'guvenlik', label: 'Güvenlik ve girişler', short: 'Güvenlik', icon: 'fa-shield-halved' },
+    { id: 'abonelikler', label: 'Abonelikler', short: 'Planlar', icon: 'fa-layer-group' },
+    { id: 'gelistirici', label: 'Geliştirici', short: 'Geliştirici', icon: 'fa-code' }
+];
+const hasDevs = () => DEV_PLANS.includes(state.plan) || state.features.includes('devs');
+const visibleNav = () => NAV.filter(n => n.id !== 'gelistirici' || hasDevs());
+const currentId = () => visibleNav().some(n => n.id === location.hash.slice(1)) ? location.hash.slice(1) : 'profil';
+function route() {
+    const cur = currentId();
+    const nav = visibleNav();
+    NAV.forEach(n => { $('#sec-' + n.id).hidden = n.id !== cur; });
+    $('#tab-nav').style.gridTemplateColumns = `repeat(${nav.length}, 1fr)`;
+    $('#side-nav').innerHTML = nav.map(n => `<a class="nav-link" href="#${n.id}" ${n.id === cur ? 'aria-current="page"' : ''}><i class="fa-solid ${n.icon} w-5 text-center"></i><span>${n.label}</span></a>`).join('');
+    $('#tab-nav').innerHTML = nav.map(n => `<a class="tab-link" href="#${n.id}" ${n.id === cur ? 'aria-current="page"' : ''}><i class="fa-solid ${n.icon} text-base"></i><span>${n.short}</span></a>`).join('');
+    document.title = NAV.find(n => n.id === cur).label + ' · Highly ID';
+    window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- Profil ---------- */
+function renderUserChips() {
+    const u = state.user;
+    $('#side-user').innerHTML = avatarHTML(u, 38, 18) + `<div class="min-w-0"><div class="text-sm font-semibold truncate">${esc(u.name)}</div><div class="text-xs text-slate-400 truncate">@${esc(u.username)}</div></div>`;
+    $('#top-user').innerHTML = avatarHTML(u, 34, 17);
+}
+function renderCard() {
+    const d = draft;
+    const verified = d.email.trim() === state.user.email ? state.user.verified : false;
+    $('#id-card').innerHTML = `
+      <div class="idcard"><div class="idcard-in">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2"><div class="logo-h">H</div><span class="logo-name" style="font-size:1.1rem">Highly ID</span></div>
+          <i class="fa-solid fa-wifi text-[#8093bb]" style="transform:rotate(90deg)" aria-hidden="true"></i>
+        </div>
+        <div class="mt-8 flex items-center gap-4">
+          ${avatarHTML(d, 76, 38)}
+          <div class="min-w-0">
+            <div class="text-xl font-extrabold leading-tight break-words">${esc(d.name.trim() || 'Adını yaz')}</div>
+            <div class="text-sm text-slate-400 mt-0.5 truncate">@${esc(d.username.trim() || 'kullanici')}</div>
+          </div>
+        </div>
+        <div class="mt-5 text-sm text-slate-300 break-all">${esc(d.email.trim() || 'E-posta adresin')}</div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          ${verified ? '<span class="badge badge-ok"><i class="fa-solid fa-circle-check"></i> E-posta doğrulandı</span>' : '<span class="badge badge-warn"><i class="fa-solid fa-triangle-exclamation"></i> E-posta doğrulanmadı</span>'}
+          <span class="badge badge-blue"><i class="fa-solid fa-shield-halved"></i> Highly ID</span>
+        </div>
+        <div class="mt-7 flex items-end justify-between text-xs text-slate-400">
+          <div>Üyelik<div class="text-slate-200 font-semibold text-sm">${esc(fmtD(state.user.since))}</div></div>
+          <div class="mono text-right text-slate-300">${esc(state.user.hid)}</div>
+        </div>
+      </div></div>`;
+}
+function renderEmojiRow() {
+    $('#emoji-row').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-btn" data-action="pick-emoji" data-emoji="${e}" aria-pressed="${draft.emoji === e}" aria-label="Emoji ${e}">${e}</button>`).join('');
+}
+function fillProfileForm() {
+    $('#f-name').value = draft.name; $('#f-username').value = draft.username; $('#f-email').value = draft.email; $('#f-avatar').value = draft.avatarUrl;
+    renderEmojiRow(); renderCard();
+}
+function fieldErr(id, msg) {
+    const p = $('#' + id + '-err'), inp = $('#' + id);
+    if (msg) { p.textContent = msg; p.hidden = false; inp && inp.setAttribute('aria-invalid', 'true'); }
+    else { p.hidden = true; inp && inp.removeAttribute('aria-invalid'); }
+    return !msg;
+}
+document.addEventListener('input', e => {
+    const m = { 'f-name': 'name', 'f-username': 'username', 'f-email': 'email', 'f-avatar': 'avatarUrl' }[e.target.id];
+    if (m) { draft[m] = e.target.value; renderCard(); }
+    if (e.target.id === 'pw-new') renderMeter(e.target.value);
+});
+function validateProfile() {
+    let ok = true;
+    const name = draft.name.trim(), uname = draft.username.trim(), mail = draft.email.trim(), url = draft.avatarUrl.trim();
+    ok = fieldErr('f-name', name.length < 2 ? 'Ad soyad en az 2 karakter olmalı.' : '') && ok;
+    ok = fieldErr('f-username', /^[a-z0-9_]{3,20}$/.test(uname) ? '' : 'Kullanıcı adı 3–20 karakter olmalı; yalnızca küçük harf, rakam ve alt çizgi kullan.') && ok;
+    ok = fieldErr('f-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? '' : 'Geçerli bir e-posta adresi yaz.') && ok;
+    ok = fieldErr('f-avatar', !url || /^https:\/\//i.test(url) ? '' : 'Fotoğraf adresi https:// ile başlamalı.') && ok;
+    return ok;
+}
+$('#profile-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validateProfile()) return;
+    busy(e.submitter, async () => {
+        const next = { name: draft.name.trim(), username: draft.username.trim(), email: draft.email.trim(), emoji: draft.emoji, avatarUrl: draft.avatarUrl.trim() };
+        const { error } = await sb.from('profiles').update({ full_name: next.name, username: next.username, emoji: next.emoji, avatar_url: next.avatarUrl || null }).eq('id', state.uid);
+        if (error) {
+            if (error.code === '23505') fieldErr('f-username', 'Bu kullanıcı adı başkası tarafından alınmış.');
+            else fail(error, 'Profil kaydedilemedi. Biraz sonra tekrar dene.');
+            return;
+        }
+        state.user = { ...state.user, name: next.name, username: next.username, emoji: next.emoji, avatarUrl: next.avatarUrl };
+        let msg = 'Profil kaydedildi.';
+        if (next.email !== state.user.email) {
+            // E-posta, onay bağlantısı tıklanana kadar eski adreste kalır (Supabase davranışı).
+            const { error: mErr } = await sb.auth.updateUser({ email: next.email });
+            if (mErr) { fail(mErr, 'E-posta değiştirilemedi: ' + mErr.message); }
+            else msg = 'Profil kaydedildi. Yeni adresine onay bağlantısı gönderdik; onaylayana kadar eski adresin geçerli.';
+        }
+        draft = { ...state.user };
+        fillProfileForm(); renderUserChips();
+        await addLog('profile', 'Profil bilgileri güncellendi');
+        toast(msg);
+    });
+});
+
+/* Şifre */
+function strength(p) {
+    let s = 0;
+    if (p.length >= 8) s++;
+    if (p.length >= 12) s++;
+    if (/[a-zçğıöşü]/.test(p) && /[A-ZÇĞİÖŞÜ]/.test(p)) s++;
+    if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) s++;
+    return s;
+}
+function renderMeter(p) {
+    const box = $('#pw-meter');
+    if (!p) { box.hidden = true; return; }
+    box.hidden = false;
+    const s = strength(p), labels = ['Çok zayıf', 'Zayıf', 'Orta', 'İyi', 'Güçlü'], cols = ['#f43f5e', '#f43f5e', '#f59e0b', '#0a6cf0', '#34d399'];
+    $('#pw-bars').innerHTML = [1, 2, 3, 4].map(i => `<div style="height:4px;border-radius:4px;background:${i <= s ? cols[s] : 'rgba(255,255,255,.1)'}"></div>`).join('');
+    $('#pw-label').textContent = 'Şifre gücü: ' + labels[s];
+}
+$('#password-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target;
+    const o = $('#pw-old').value, n = $('#pw-new').value, a = $('#pw-again').value;
+    let ok = true;
+    ok = fieldErr('pw-old', o ? '' : 'Mevcut şifreni yaz.') && ok;
+    ok = fieldErr('pw-new', n.length >= 8 ? '' : 'Yeni şifre en az 8 karakter olmalı.') && ok;
+    if (n.length >= 8) ok = fieldErr('pw-new', n === o ? 'Yeni şifre mevcut şifreden farklı olmalı.' : '') && ok;
+    ok = fieldErr('pw-again', a === n ? '' : 'Şifreler eşleşmiyor.') && ok;
+    if (!ok) return;
+    busy(e.submitter, async () => {
+        // Mevcut şifreyi doğrula (updateUser tek başına eski şifreyi sormaz)
+        const { error: vErr } = await sb.auth.signInWithPassword({ email: state.user.email, password: o });
+        if (vErr) { fieldErr('pw-old', 'Mevcut şifre yanlış.'); return; }
+        const { error } = await sb.auth.updateUser({ password: n });
+        if (error) { fail(error, 'Şifre değiştirilemedi: ' + error.message); return; }
+        form.reset(); renderMeter('');
+        await addLog('password', 'Şifre değiştirildi');
+        toast('Şifre değiştirildi.');
+    });
+});
+
+/* ---------- Bağlı uygulamalar ---------- */
+function renderApps() {
+    const el = $('#apps-list');
+    if (!state.apps.length) {
+        el.innerHTML = `<div class="glass p-8 text-center"><div class="text-3xl mb-3" aria-hidden="true">🔗</div><h2 class="font-bold text-lg">Bağlı uygulama yok</h2><p class="text-slate-400 text-sm mt-1 max-w-sm mx-auto">Bir uygulamada Highly ID ile giriş yaptığında ve izin verdiğinde burada görünür.</p></div>`;
+        return;
+    }
+    el.innerHTML = state.apps.map(a => `
+      <article class="glass p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#0a6cf0,#3d8bff)"><i class="fa-solid fa-bolt"></i></div>
+            <div class="min-w-0"><h2 class="font-bold text-lg leading-tight truncate">${esc(a.name)}</h2><p class="text-xs text-slate-400">İzin verildi: ${esc(fmtDT(a.granted))}</p></div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm shrink-0" data-action="revoke-app" data-id="${esc(a.id)}">Erişimi kaldır</button>
+        </div>
+        <ul class="mt-4 grid sm:grid-cols-2 gap-3">
+          ${a.scopes.map(s => { const i = scopeInfo(s); return `<li class="flex items-start gap-3 rounded-xl bg-white/[0.03] border border-white/[0.07] p-3"><i class="fa-solid ${i.icon} text-sky-300 mt-0.5 w-4 text-center"></i><div><div class="text-sm font-semibold">${esc(i.label)}</div><div class="text-xs text-slate-400">${esc(i.desc)}</div></div></li>`; }).join('')}
+        </ul>
+        <p class="text-xs text-[#8093bb] mt-4">Son giriş: ${esc(fmtDT(a.lastUsed))}</p>
+      </article>`).join('');
+}
+
+/* ---------- Güvenlik ---------- */
+function currentDevice() {
+    const ua = navigator.userAgent;
+    const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Tarayıcı';
+    const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Bilinmeyen sistem';
+    return { device: `${browser} · ${os}`, icon: /Android|iPhone|iPad/.test(ua) ? 'fa-mobile-screen' : 'fa-desktop' };
+}
+function renderSessions() {
+    $('#sessions-list').innerHTML = state.sessions.map(s => `
+      <li class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-slate-300"><i class="fa-solid ${esc(s.icon)}"></i></div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${esc(s.device)} <span class="badge badge-ok ml-1">Bu cihaz</span></div>
+            <div class="text-xs text-slate-400">Şu an açık</div>
+          </div>
+        </div>
+      </li>`).join('');
+}
+function renderLogs() {
+    const list = [...state.logs].sort((a, b) => b.t - a.t);
+    if (!list.length) { $('#log-list').innerHTML = '<li class="text-sm text-slate-400">Henüz hesap hareketi yok.</li>'; return; }
+    $('#log-list').innerHTML = list.map(l => {
+        const [ic, cls] = LOG_STYLE[l.kind] || LOG_STYLE.session;
+        return `<li class="relative"><span class="tl-dot ${cls}"><i class="fa-solid ${ic}"></i></span><div class="text-sm">${esc(l.text)}</div><div class="text-xs text-[#8093bb] mt-0.5">${esc(fmtDT(l.t))}</div></li>`;
+    }).join('');
+}
+
+/* ---------- Abonelikler ---------- */
+// Vitrin kopyası; kodlar catalog_plans ile aynı olmalı
+const PLANS = [
+    ['free', 'Highly Free', 0, 'Temel Highly ID (id.highly.com.tr) ve standart erişim kotaları.', []],
+    ['highly_tools', 'Highly Tools', 15, 'Paste Pro ve temel araç erişimi. Mikro paket: mağaza komisyonu ve limitler test edilecek.', ['tools_access', 'paste_pro']],
+    ['highly_ekstra', 'Highly Ekstra', 185, 'Tüm aktif Tools ve çekirdek yetkileri, erken beta, gelecek modüller.', ['tools_access', 'paste_pro', 'beta_access']],
+    ['highly_duo', 'Highly Ekstra Duo', 309, 'Aynı adreste yaşayan 2 kişi için Ekstra yetkileri.', []],
+    ['highly_family', 'Highly Ekstra Aile', 499, 'Aynı adreste yaşayan en fazla 4 kişilik aileler için. Üyeler davetle eklenir.', []]
+];
+const sub = { yearly: false, target: null };
+const tl = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
+const planOf = id => PLANS.find(p => p[0] === id);
+const priceText = m => !m ? tl(0) : sub.yearly ? tl(Math.round(m * 12 * .83)) + ' / yıl' : tl(m) + ' / ay';
+
+function renderSubs() {
+    const mine = 'highly_' + state.plan.replace('highly_', '');
+    const cur = planOf(mine) || PLANS[0];
+    $('#s-current').textContent = cur[1];
+    $('#s-exp').textContent = state.expires && cur[2] ? `· ${new Date(state.expires).toLocaleDateString('tr-TR')} tarihine kadar` : '';
+    $('#s-plans').innerHTML = PLANS.map(([id, name, m, desc, keys]) => `
+        <div class="plan-row ${id === 'highly_ekstra' ? 'on' : ''}">
+            <div class="flex-1 min-w-[220px]">
+                <h3 class="font-bold">${name} ${id === 'highly_ekstra' ? '<span class="badge badge-blue">Öne çıkan</span>' : ''} ${id === cur[0] ? '<span class="badge badge-ok">Planın</span>' : ''}</h3>
+                <p class="text-slate-400 text-sm mt-1">${desc}</p>
+            </div>
+            <b class="text-lg">${priceText(m)}</b>
+        </div>`).join('');
+}
+const subRoot = $('#sec-abonelikler');
+const press = (attr, btn) => subRoot.querySelectorAll(`[${attr}]`).forEach(x => x.setAttribute('aria-pressed', x === btn));
+$('#s-future').addEventListener('change', e => { $('#s-future-text').hidden = !e.target.checked; });
+subRoot.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.period) { sub.yearly = b.dataset.period === 'y'; press('data-period', b); renderSubs(); }
+    else if (b.dataset.like) pickLike(+b.dataset.like, b)
+    else if (b.dataset.chip !== undefined) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')
+    else if (b.id === 'sv-send') sendSurvey(b);
+});
+
+const CHIPS = {
+    low: ['Fiyat yüksek', 'Ücretsiz sürüm yetiyor', 'İhtiyacım olan özellik yok', 'Abonelik sevmiyorum', 'Planı yeterince tanımıyorum'],
+    mid: ['Fiyat', 'Eksik özellikler', 'Daha fazla bilgi lazım', 'Arkadaşlarım da alırsa'],
+    high: ['Fiyatı uygun', 'Paste Pro’ya ihtiyacım var', 'Erken beta erişimi', 'Paylaşabilmek', 'Highly’yi çok kullanıyorum']
+};
+const survey = { like: 0 };
+function pickLike(n, btn) {
+    survey.like = n; press('data-like', btn);
+    const k = n <= 2 ? 'low' : n === 3 ? 'mid' : 'high';
+    $('#sv-why-q').textContent = n <= 2 ? 'Neden almazsın?' : n === 3 ? 'Kararını ne etkiler?' : 'Neden alırsın?';
+    $('#sv-chips').innerHTML = CHIPS[k].map((c, i) => `<button type="button" class="btn btn-ghost btn-sm seg" data-chip="${i}" aria-pressed="false">${c}</button>`).join('');
+    $('#sv-why').hidden = false; $('#sv-send').disabled = false;
+}
+async function sendSurvey(b) {
+    const reasons = [...$('#sv-chips').querySelectorAll('[aria-pressed="true"]')].map(x => x.textContent);
+    b.disabled = true;
+    const { error } = await sb.from('plan_survey').insert({ user_id: state.uid, plan: $('#sv-plan').value, likelihood: survey.like, reasons, note: $('#sv-note').value.trim() || null });
+    if (error) { b.disabled = false; return fail(error, 'Cevap gönderilemedi, tekrar dene.'); }
+    $('#s-sv-form').hidden = true; $('#s-sv-done').hidden = false;
+}
+
+/* ---------- Geliştirici ---------- */
+function renderDev() {
+    const el = $('#dev-list');
+    if (!state.devApps.length) {
+        el.innerHTML = `<div class="glass p-8 text-center"><div class="text-3xl mb-3" aria-hidden="true">⚡</div><h2 class="font-bold text-lg">Henüz uygulaman yok</h2><p class="text-slate-400 text-sm mt-1 max-w-sm mx-auto">Uygulamana Highly ID ile giriş eklemek için bir uygulama oluştur; client ID ve secret hemen hazır olur.</p><button type="button" class="btn btn-primary mt-4" data-action="new-app">Yeni uygulama oluştur</button></div>`;
+        return;
+    }
+    el.innerHTML = state.devApps.map(d => `
+      <article class="glass p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0"><h2 class="font-bold text-lg truncate">${esc(d.name)}</h2><p class="text-xs text-slate-400">Oluşturuldu: ${esc(fmtD(d.created))}</p></div>
+          <button type="button" class="btn btn-danger btn-sm shrink-0" data-action="delete-app" data-id="${esc(d.id)}">Uygulamayı sil</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 mt-5">
+          <div>
+            <span class="lbl">Client ID</span>
+            <div class="code-box mono"><span>${esc(d.clientId)}</span><button type="button" class="btn btn-ghost btn-sm" data-action="copy" data-value="${esc(d.clientId)}" aria-label="Client ID'yi kopyala"><i class="fa-regular fa-copy"></i></button></div>
+          </div>
+          <div>
+            <span class="lbl">Client secret</span>
+            <div class="code-box mono"><span>hly_cs_••••••••••••${esc(d.secretLast4)}</span><button type="button" class="btn btn-ghost btn-sm" data-action="regen-secret" data-id="${esc(d.id)}">Yenile</button></div>
+          </div>
+        </div>
+        <div class="mt-5">
+          <span class="lbl">İzin verilen yönlendirme adresleri (redirect_uri)</span>
+          <ul class="space-y-2">
+            ${d.uris.map((u, i) => `<li class="code-box mono"><span>${esc(u)}</span><button type="button" class="btn btn-ghost btn-sm" data-action="remove-uri" data-id="${esc(d.id)}" data-i="${i}" aria-label="Adresi kaldır"><i class="fa-solid fa-xmark"></i></button></li>`).join('')}
+          </ul>
+          <form class="flex gap-2 mt-3" data-form="add-uri" data-id="${esc(d.id)}" novalidate>
+            <input class="field mono" style="font-size:.8rem" name="uri" placeholder="https://uygulaman.com/auth/callback" inputmode="url" aria-label="Yeni yönlendirme adresi">
+            <button type="submit" class="btn btn-ghost shrink-0">Ekle</button>
+          </form>
+          <p class="err" data-err hidden></p>
+        </div>
+      </article>`).join('');
+}
+function checkRedirect(u, existing = []) {
+    let url;
+    try { url = new URL(u); } catch { return 'Geçerli bir adres yaz. Örnek: https://uygulaman.com/auth/callback'; }
+    const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !local) return 'Adres https:// ile başlamalı (yerel geliştirme için http://localhost olabilir).';
+    if (u.includes('*')) return 'Adreste * kullanılamaz; tam adresi yaz.';
+    if (url.hash) return 'Adreste # (fragment) olamaz.';
+    if (existing.includes(u)) return 'Bu adres zaten ekli.';
+    return '';
+}
+async function saveUris(d, uris) {
+    const { error } = await sb.from('dev_apps').update({ redirect_uris: uris }).eq('id', d.id);
+    if (error) throw error;
+    d.uris = uris;
+}
+
+/* ---------- Diyaloglar ---------- */
+const dlg = $('#dlg');
+let dlgResolve = null;
+dlg.addEventListener('close', () => { if (dlgResolve) { const r = dlgResolve; dlgResolve = null; r(dlg.returnValue === 'ok'); } });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('cancel'); });
+
+function ask({ title, body, ok, danger = true }) {
+    return new Promise(resolve => {
+        dlgResolve = resolve;
+        dlg.returnValue = 'cancel';
+        dlg.innerHTML = `<form method="dialog" class="dlg-box">
+          <h2 id="dlg-title" class="text-lg font-bold">${esc(title)}</h2>
+          <p class="text-sm text-slate-400 mt-2">${esc(body)}</p>
+          <div class="mt-6 flex justify-end gap-2">
+            <button value="cancel" class="btn btn-ghost">Vazgeç</button>
+            <button value="ok" class="btn ${danger ? 'btn-danger-solid' : 'btn-primary'}">${esc(ok)}</button>
+          </div></form>`;
+        dlg.showModal();
+    });
+}
+function showSecret({ title, clientId, secret }) {
+    dlg.innerHTML = `<div class="dlg-box">
+      <h2 id="dlg-title" class="text-lg font-bold">${esc(title)}</h2>
+      ${clientId ? `<span class="lbl mt-4">Client ID</span><div class="code-box mono"><span>${esc(clientId)}</span><button type="button" class="btn btn-ghost btn-sm" data-action="copy" data-value="${esc(clientId)}" aria-label="Client ID'yi kopyala"><i class="fa-regular fa-copy"></i></button></div>` : ''}
+      <span class="lbl mt-4">Client secret</span>
+      <div class="code-box mono"><span>${esc(secret)}</span><button type="button" class="btn btn-ghost btn-sm" data-action="copy" data-value="${esc(secret)}" aria-label="Secret'ı kopyala"><i class="fa-regular fa-copy"></i></button></div>
+      <div class="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Secret'ı şimdi kaydet. Güvenlik nedeniyle bir daha gösterilmeyecek.</div>
+      <div class="mt-5 flex justify-end"><button type="button" class="btn btn-primary" data-action="close-dlg">Kaydettim, kapat</button></div></div>`;
+    if (!dlg.open) dlg.showModal();
+}
+function openCreateApp() {
+    dlg.returnValue = 'cancel';
+    dlg.innerHTML = `<form class="dlg-box" data-form="create-app" novalidate>
+      <h2 id="dlg-title" class="text-lg font-bold">Yeni uygulama oluştur</h2>
+      <div class="mt-4 space-y-4">
+        <div><label class="lbl" for="ca-name">Uygulama adı</label><input id="ca-name" class="field" maxlength="40" autocomplete="off"><p class="err" id="ca-name-err" hidden></p></div>
+        <div><label class="lbl" for="ca-uri">Yönlendirme adresi (redirect_uri)</label><input id="ca-uri" class="field mono" style="font-size:.8rem" placeholder="https://uygulaman.com/auth/callback" inputmode="url"><p class="hint">Giriş sonrası kullanıcı buraya döner. Sonradan başka adresler ekleyebilirsin.</p><p class="err" id="ca-uri-err" hidden></p></div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2"><button type="button" class="btn btn-ghost" data-action="close-dlg">Vazgeç</button><button type="submit" class="btn btn-primary">Uygulama oluştur</button></div></form>`;
+    dlg.showModal();
+    $('#ca-name').focus();
+}
+
+/* ---------- Olaylar ---------- */
+async function copyText(v) {
+    try { await navigator.clipboard.writeText(v); toast('Kopyalandı.'); }
+    catch { toast('Kopyalanamadı. Metni seçip elle kopyala.', 'err'); }
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-action]');
+    if (!b) return;
+    const { action, id } = b.dataset;
+
+    if (action === 'pick-emoji') { draft.emoji = b.dataset.emoji; draft.avatarUrl = ''; $('#f-avatar').value = ''; renderEmojiRow(); renderCard(); }
+    else if (action === 'reset-profile') { draft = { ...state.user }; ['f-name', 'f-username', 'f-email', 'f-avatar'].forEach(i => fieldErr(i, '')); fillProfileForm(); toast('Değişiklikler geri alındı.'); }
+    else if (action === 'toggle-pw') {
+        const inp = $('#' + b.dataset.target), show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        b.innerHTML = `<i class="fa-solid ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+        b.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster');
+    }
+    else if (action === 'logout') {
+        await busy(b, async () => {
+            const { error } = await sb.auth.signOut();
+            if (error) return fail(error, 'Çıkış yapılamadı.');
+            location.replace(LOGIN_URL);
+        });
+    }
+    else if (action === 'copy') copyText(b.dataset.value);
+    else if (action === 'close-dlg') dlg.close('cancel');
+
+    else if (action === 'revoke-app') {
+        const app = state.apps.find(a => a.id === id); if (!app) return;
+        if (await ask({ title: `${app.name} erişimi kaldırılsın mı?`, body: `${app.name} artık Highly ID ile giriş yapamaz ve profil bilgilerine erişemez. İstersen sonra uygulamada yeniden izin verebilirsin.`, ok: 'Erişimi kaldır' })) {
+            const { error } = await sb.from('app_grants').delete().eq('id', id);
+            if (error) return fail(error, 'Erişim kaldırılamadı. Tekrar dene.');
+            state.apps = state.apps.filter(a => a.id !== id);
+            renderApps();
+            await addLog('revoke', `${app.name} erişimi kaldırıldı`);
+            toast(`${app.name} erişimi kaldırıldı.`);
+        }
+    }
+    else if (action === 'end-others') {
+        if (await ask({ title: 'Diğer oturumlar kapatılsın mı?', body: 'Bu cihaz dışındaki tüm cihazlarda Highly ID oturumun kapanır.', ok: 'Diğerlerini kapat' })) {
+            const { error } = await sb.auth.signOut({ scope: 'others' });
+            if (error) return fail(error, 'Oturumlar kapatılamadı. Tekrar dene.');
+            await addLog('session', 'Diğer tüm oturumlar kapatıldı');
+            toast('Diğer oturumlar kapatıldı.');
+        }
+    }
+
+    else if (action === 'new-app') openCreateApp();
+    else if (action === 'delete-app') {
+        const d = state.devApps.find(x => x.id === id); if (!d) return;
+        if (await ask({ title: `${d.name} uygulaması silinsin mi?`, body: 'Client ID ve secret geçersiz olur; bu uygulamayla giriş yapan kullanıcılar oturum açamaz.', ok: 'Uygulamayı sil' })) {
+            const { error } = await sb.from('dev_apps').delete().eq('id', id);
+            if (error) return fail(error, 'Uygulama silinemedi. Tekrar dene.');
+            state.devApps = state.devApps.filter(x => x.id !== id);
+            renderDev(); await addLog('dev', `${d.name} uygulaması silindi`); toast('Uygulama silindi.');
+        }
+    }
+    else if (action === 'regen-secret') {
+        const d = state.devApps.find(x => x.id === id); if (!d) return;
+        if (await ask({ title: 'Secret yenilensin mi?', body: 'Eski secret hemen geçersiz olur. Sunucundaki değeri yenisiyle güncellemen gerekir.', ok: "Secret'ı yenile" })) {
+            const secret = 'hly_cs_' + randToken(40);
+            const { error } = await sb.from('dev_apps').update({ client_secret_hash: await sha256Hex(secret), secret_last4: secret.slice(-4) }).eq('id', id);
+            if (error) return fail(error, 'Secret yenilenemedi. Tekrar dene.');
+            d.secretLast4 = secret.slice(-4);
+            renderDev(); addLog('dev', `${d.name} secret'ı yenilendi`);
+            showSecret({ title: 'Yeni secret hazır', secret });
+        }
+    }
+    else if (action === 'remove-uri') {
+        const d = state.devApps.find(x => x.id === id); if (!d) return;
+        if (d.uris.length <= 1) { toast('En az bir yönlendirme adresi kalmalı.', 'err'); return; }
+        await busy(b, async () => {
+            try { await saveUris(d, d.uris.filter((_, i) => i !== +b.dataset.i)); renderDev(); toast('Adres kaldırıldı.'); }
+            catch (err) { fail(err, 'Adres kaldırılamadı. Tekrar dene.'); }
+        });
+    }
+});
+
+document.addEventListener('submit', e => {
+    const f = e.target.dataset && e.target.dataset.form;
+    if (f === 'add-uri') {
+        e.preventDefault();
+        const d = state.devApps.find(x => x.id === e.target.dataset.id); if (!d) return;
+        const val = e.target.elements.uri.value.trim();
+        const msg = checkRedirect(val, d.uris);
+        const p = e.target.parentElement.querySelector('[data-err]');
+        if (msg) { p.textContent = msg; p.hidden = false; return; }
+        busy(e.submitter, async () => {
+            try { await saveUris(d, [...d.uris, val]); renderDev(); toast('Adres eklendi.'); }
+            catch (err) { fail(err, 'Adres eklenemedi. Tekrar dene.'); }
+        });
+    }
+    else if (f === 'create-app') {
+        e.preventDefault();
+        const name = $('#ca-name').value.trim(), uri = $('#ca-uri').value.trim();
+        let ok = fieldErr('ca-name', name.length >= 2 ? '' : 'Uygulama adı en az 2 karakter olmalı.');
+        ok = fieldErr('ca-uri', checkRedirect(uri)) && ok;
+        if (!ok) return;
+        busy(e.submitter, async () => {
+            const clientId = 'hly_' + randToken(24), secret = 'hly_cs_' + randToken(40);
+            const { data, error } = await sb.from('dev_apps').insert({
+                user_id: state.uid, name, client_id: clientId,
+                client_secret_hash: await sha256Hex(secret), secret_last4: secret.slice(-4), redirect_uris: [uri]
+            }).select('id, created_at').single();
+            if (error) return fail(error, 'Uygulama oluşturulamadı. Tekrar dene.');
+            state.devApps.unshift({ id: data.id, name, clientId, secretLast4: secret.slice(-4), created: new Date(data.created_at), uris: [uri] });
+            renderDev(); addLog('dev', `${name} uygulaması oluşturuldu`);
+            showSecret({ title: 'Uygulaman hazır', clientId, secret });
+        });
+    }
+});
+
+/* ---------- Başlat ---------- */
+async function loadAll(user) {
+    const [p, g, l, d] = await Promise.all([
+        sb.from('profiles').select('full_name, username, emoji, avatar_url, hid, created_at').eq('id', user.id).single(),
+        sb.rpc('get_my_grants'),
+        sb.from('audit_logs').select('kind, text, created_at').order('created_at', { ascending: false }).limit(50),
+        sb.from('dev_apps').select('id, name, client_id, secret_last4, redirect_uris, created_at').order('created_at', { ascending: false })
+    ]);
+    if (p.error) throw p.error;
+    if (g.error) throw g.error;
+    if (l.error) throw l.error;
+    if (d.error) throw d.error;
+
+    state.uid = user.id;
+    state.user = { name: p.data.full_name, username: p.data.username, email: user.email, emoji: p.data.emoji, avatarUrl: p.data.avatar_url || '', verified: !!user.email_confirmed_at, since: new Date(p.data.created_at), hid: p.data.hid };
+    console.log('get_my_grants →', g.data);
+    state.apps = (g.data || []).map(r => ({
+        id: r.id,
+        name: r.app_name || r.name || 'Uygulama',
+        granted: new Date(r.created_at),
+        lastUsed: new Date(r.last_used_at || r.created_at),
+        scopes: Array.isArray(r.scopes) ? r.scopes : (typeof r.scopes === 'string' && r.scopes ? r.scopes.split(/[ ,]+/) : ['profile'])
+    }));
+    state.logs = l.data.map(r => ({ t: new Date(r.created_at), kind: r.kind, text: r.text }));
+    state.devApps = d.data.map(r => ({ id: r.id, name: r.name, clientId: r.client_id, secretLast4: r.secret_last4, created: new Date(r.created_at), uris: r.redirect_uris }));
+    state.sessions = [{ id: 'current', ...currentDevice() }];
+    // Plan ve yetkiler sadece okunur; hata olursa Free sayılır
+    const [ent, plan] = await Promise.all([sb.rpc('get_my_entitlements'), loadPlan(user.id)]);
+    if (ent.error) console.warn('get_my_entitlements', ent.error);
+    state.features = [].concat(ent.data || []).flatMap(r => typeof r === 'string' ? r : (r.entitlements || r.entitlement || r.key || []));
+    if (plan) { state.plan = plan.plan; state.expires = plan.expires; }
+    draft = { ...state.user };
+}
+
+// user_subscriptions yalnızca okunur. Sütun adları farklıysa aşağıdaki listeleri düzenle.
+async function loadPlan(uid) {
+    const table = () => sb.from('user_subscriptions').select('*');
+    let res = await table().eq('user_id', uid);
+    if (res.error && res.error.code === '42703') res = await table().eq('id', uid); // user_id sütunu yoksa
+    if (res.error) { console.warn('user_subscriptions', res.error); return null; }
+    console.log('user_subscriptions →', res.data);
+    const rank = ['highly_tools', 'highly_ekstra', 'highly_duo', 'highly_family'];
+    const code = v => {
+        const t = String(v || '').toLowerCase();
+        if (/family|aile/.test(t)) return 'highly_family';
+        if (/duo/.test(t)) return 'highly_duo';
+        if (/e[kx]stra/.test(t)) return 'highly_ekstra';
+        return /tools/.test(t) ? 'highly_tools' : null;
+    };
+    return (res.data || []).map(r => ({
+        plan: code(r.plan || r.plan_code || r.plan_id || r.plan_name || r.tier || r.subscription_type),
+        expires: r.expires_at || r.plan_expires_at || r.current_period_end || r.end_date || r.ends_at || null,
+        status: String(r.status || 'active').toLowerCase()
+    }))
+    .filter(r => r.plan && !['expired', 'inactive', 'pending', 'incomplete', 'unpaid'].includes(r.status)
+        && (!r.expires || new Date(r.expires) > new Date())
+        && (!r.status.startsWith('cancel') || r.expires)) // iptal edilen plan süresi bitene kadar geçerli
+    .sort((a, b) => rank.indexOf(b.plan) - rank.indexOf(a.plan))[0] || null;
+}
+
+async function init() {
+    if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_ANON_KEY.includes('YOUR-ANON')) {
+        bootMessage('Dosyanın üstündeki <b>SUPABASE_URL</b> ve <b>SUPABASE_ANON_KEY</b> değerlerini doldur.');
+        return;
+    }
+    if (!window.supabase) { bootMessage('Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.'); return; }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const { data: { user }, error } = await sb.auth.getUser();
+    if (error || !user) { location.replace(LOGIN_URL); return; }
+    sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.replace(LOGIN_URL); });
+
+    try { await loadAll(user); }
+    catch (err) {
+        console.error(err);
+        bootMessage('Veriler yüklenemedi. supabase.sql dosyasını çalıştırdığından ve profilinin oluştuğundan emin ol.');
+        return;
+    }
+    renderUserChips(); fillProfileForm(); renderApps(); renderSessions(); renderLogs(); renderDev(); renderSubs(); route();
+    $('#boot').remove();
+}
+init();
+})();
+</script>
+<script>
+// ===== YILBAŞI: kar yağışı + yeni yıl sayacı =====
+(function(){
+  var cv=document.createElement('canvas');cv.id='snowFx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var cd=document.querySelector('#h-profil + p');
+  if(cd&&cd.parentNode){
+    var n=new Date(),ny=new Date(n.getFullYear()+1,0,1),el=document.createElement('div');
+    el.className='ny-count';el.innerHTML=ny.getFullYear()+'’ye <b>'+Math.ceil((ny-n)/864e5)+'</b> gün kaldı';
+    cd.parentNode.insertBefore(el,cd.nextSibling);
+  }
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cx=cv.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2),fl=[];
+  function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  size();window.addEventListener('resize',size);
+  for(var i=0;i<45;i++)fl.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,v:.2+Math.random()*.5,p:Math.random()*6.28});
+  (function f(){
+    cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.7)';
+    for(var j=0;j<fl.length;j++){var s=fl[j];s.y+=s.v/H*1.6;s.p+=.012;if(s.y>1.02){s.y=-.02;s.x=Math.random()}
+      cx.beginPath();cx.arc(s.x*W+Math.sin(s.p)*12,s.y*H,s.r,0,6.283);cx.fill()}
+    requestAnimationFrame(f);
+  })();
+})();
+</script>
+</body>
+</html>
